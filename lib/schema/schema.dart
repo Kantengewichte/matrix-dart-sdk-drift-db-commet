@@ -174,6 +174,24 @@ class UserDeviceKey extends Table {
   Set<Column> get primaryKey => {userId, deviceId};
 }
 
+class DeviceKeysListTable extends Table {
+  TextColumn get userId => text()();
+  TextColumn get keys => text()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
+class LastSentOlmMessage extends Table {
+  TextColumn get userId => text()();
+  TextColumn get deviceId => text()();
+  TextColumn get event => text()();
+
+  @override
+  Set<Column> get primaryKey => {userId, deviceId};
+}
+
+
 class UserDeviceKeyInfo extends Table {
   TextColumn get userId => text()();
   BoolColumn get outdated => boolean()();

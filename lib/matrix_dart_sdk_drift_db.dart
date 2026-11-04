@@ -31,7 +31,7 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
 
   String clientName;
 
-  MatrixSdkDriftDatabase._(this.db, this.clientName,
+  MatrixSdkDriftDatabase(this.db, this.clientName,
       {this.benchmarkRunner = _benchmark});
 
   DatabaseBenchmarkFunction benchmarkRunner;
@@ -56,7 +56,7 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
   static Future<MatrixSdkDriftDatabase> init(
       QueryExecutor executor, String clientName,
       {DatabaseBenchmarkFunction benchmark = _benchmark}) async {
-    return MatrixSdkDriftDatabase._(
+    return MatrixSdkDriftDatabase(
         MatrixSdkDriftDBImplementation(executor), clientName,
         benchmarkRunner: benchmark);
   }
@@ -701,58 +701,40 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
   @override
   Future<Map<String, DeviceKeysList>> getUserDeviceKeys(Client client) async {
     return db.transaction(() async {
-      var keyInfos = await db.select(db.userDeviceKeyInfo).get();
+      Map<String, DeviceKeysList> result = {};
 
-      if (keyInfos.isEmpty) {
-        return {};
+      var lists = await db.select(db.deviceKeysListTable).get();
+
+      for (var item in lists) {
+        result[item.userId] =
+            DeviceKeysList.fromJson(jsonDecode(item.keys), client);
       }
 
-      final keyIsOutdated = <String, bool>{
-        for (var entry in keyInfos) entry.userId: entry.outdated
-      };
+      return result;
+    });
+  }
 
-      final userDeviceKeys = await db.select(db.userDeviceKey).get();
+  @override
+  Future<DeviceKeysList?> getDeviceKeysList(
+      String userId, Client client) async {
+    var existing = await (db.select(db.deviceKeysListTable)
+          ..where((tbl) => tbl.userId.equals(userId)))
+        .getSingleOrNull();
 
-      final userCrossSigningKeys =
-          await db.select(db.userCrossSigningKey).get();
+    if (existing == null) return null;
 
-      final res = <String, DeviceKeysList>{};
+    return DeviceKeysList.fromJson(jsonDecode(existing.keys), client);
+  }
 
-      for (final entry in keyInfos) {
-        var crossSigningKeys = userCrossSigningKeys
-            .where((element) => element.userId == entry.userId)
-            .toList();
-
-        var childEntries = userDeviceKeys
-            .where((element) => element.userId == entry.userId)
-            .toList();
-
-        res[entry.userId] = DeviceKeysList.fromDbJson(
-            {
-              'client_id': client.id,
-              'user_id': entry.userId,
-              'outdated': keyIsOutdated[entry.userId],
-            },
-            childEntries
-                .map((e) => {
-                      "device_id": e.deviceId,
-                      "verified": e.verified,
-                      "blocked": e.blocked,
-                      "content": jsonDecode(e.content)
-                    })
-                .toList(),
-            crossSigningKeys
-                .map((e) => <String, dynamic>{
-                      "public_key": e.publicKey,
-                      "verified": e.verified,
-                      "blocked": e.blocked,
-                      "content": jsonDecode(e.content ?? "{}")
-                    })
-                .toList(),
-            client);
-      }
-
-      return res;
+  @override
+  Future<void> storeDeviceKeysList(DeviceKeysList deviceKeysList) async {
+    return runBenchmarked("storeDeviceKeysList", () async {
+      await db.transaction(() async {
+        await db.into(db.deviceKeysListTable).insertOnConflictUpdate(
+            DeviceKeysListTableCompanion.insert(
+                userId: deviceKeysList.userId,
+                keys: jsonEncode(deviceKeysList.toJson())));
+      });
     });
   }
 
@@ -892,98 +874,22 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
   }
 
   @override
-  Future removeUserCrossSigningKey(String userId, String publicKey) {
-    return runBenchmarked("remove user cross signing key", () async {
-      return (db.delete(db.userCrossSigningKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.publicKey.equals(publicKey)))
-          .go();
-    });
-  }
-
-  @override
-  Future removeUserDeviceKey(String userId, String deviceId) {
-    return runBenchmarked("Remove user device key", () async {
-      return (db.delete(db.userDeviceKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.deviceId.equals(deviceId)))
-          .go();
-    });
-  }
-
-  @override
-  Future setBlockedUserCrossSigningKey(
-      bool blocked, String userId, String publicKey) async {
-    return runBenchmarked("set blocked user cross signing key", () async {
-      var existing = await (db.select(db.userCrossSigningKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.publicKey.equals(publicKey)))
-          .getSingleOrNull();
-
-      if (existing == null) {
-        return;
-      }
-
-      await db
-          .into(db.userCrossSigningKey)
-          .insertOnConflictUpdate(existing.copyWith(blocked: blocked));
-    });
-  }
-
-  @override
-  Future setBlockedUserDeviceKey(
-      bool blocked, String userId, String deviceId) async {
-    return runBenchmarked("set blocked user device key", () async {
-      var existing = await (db.select(db.userDeviceKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.deviceId.equals(deviceId)))
-          .getSingleOrNull();
-
-      if (existing == null) {
-        return;
-      }
-
-      await db
-          .into(db.userDeviceKey)
-          .insertOnConflictUpdate(existing.copyWith(blocked: blocked));
-    });
-  }
-
-  @override
-  Future setLastActiveUserDeviceKey(
-      int lastActive, String userId, String deviceId) async {
-    return runBenchmarked("set last active user device key", () async {
-      var key = await (db.select(db.userDeviceKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.deviceId.equals(deviceId)))
-          .getSingleOrNull();
-
-      if (key == null) {
-        return;
-      }
-
-      await db
-          .into(db.userDeviceKey)
-          .insertOnConflictUpdate(key.copyWith(lastActive: lastActive));
-    });
-  }
-
-  @override
   Future setLastSentMessageUserDeviceKey(
       String lastSentMessage, String userId, String deviceId) async {
     return runBenchmarked("Set last sent message user device key", () async {
-      var key = await (db.select(db.userDeviceKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.deviceId.equals(deviceId)))
-          .getSingleOrNull();
-
-      if (key == null) {
-        return;
-      }
-
-      await db.into(db.userDeviceKey).insertOnConflictUpdate(
-          key.copyWith(lastSentMessage: lastSentMessage));
+      await db.into(db.lastSentOlmMessage).insertOnConflictUpdate(
+          LastSentOlmMessageCompanion.insert(
+              userId: userId, deviceId: deviceId, event: lastSentMessage));
     });
+  }
+
+  @override
+  Future<void> removeLastSentMessageUserDeviceKey(
+      String userId, String deviceId) async {
+    await (db.delete(db.lastSentOlmMessage)
+          ..where((tbl) =>
+              tbl.userId.equals(userId) & tbl.deviceId.equals(deviceId)))
+        .go();
   }
 
   @override
@@ -1007,46 +913,6 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
             .into(db.roomData)
             .insertOnConflictUpdate(existing.copyWith(content: content));
       });
-    });
-  }
-
-  @override
-  Future setVerifiedUserCrossSigningKey(
-      bool verified, String userId, String publicKey) async {
-    return runBenchmarked("set verified user cross signing key", () async {
-      var existing = await (db.select(db.userCrossSigningKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.publicKey.equals(publicKey)))
-          .getSingleOrNull();
-
-      existing ??= UserCrossSigningKeyData(
-          userId: userId,
-          publicKey: publicKey,
-          verified: verified,
-          blocked: false);
-
-      await db
-          .into(db.userCrossSigningKey)
-          .insertOnConflictUpdate(existing.copyWith(verified: verified));
-    });
-  }
-
-  @override
-  Future setVerifiedUserDeviceKey(
-      bool verified, String userId, String deviceId) async {
-    return runBenchmarked("set verified user device key", () async {
-      var existing = await (db.select(db.userDeviceKey)
-            ..where((tbl) =>
-                tbl.userId.equals(userId) & tbl.deviceId.equals(deviceId)))
-          .getSingleOrNull();
-
-      if (existing == null) {
-        return;
-      }
-
-      await db
-          .into(db.userDeviceKey)
-          .insertOnConflictUpdate(existing.copyWith(verified: verified));
     });
   }
 
@@ -1425,43 +1291,6 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
   }
 
   @override
-  Future storeUserCrossSigningKey(String userId, String publicKey,
-      String content, bool verified, bool blocked) {
-    return runBenchmarked("Store user cross signing key", () async {
-      return db.into(db.userCrossSigningKey).insertOnConflictUpdate(
-          UserCrossSigningKeyCompanion.insert(
-              userId: userId,
-              publicKey: publicKey,
-              verified: verified,
-              content: Value(content),
-              blocked: blocked));
-    });
-  }
-
-  @override
-  Future storeUserDeviceKey(String userId, String deviceId, String content,
-      bool verified, bool blocked, int lastActive) {
-    return db.into(db.userDeviceKey).insertOnConflictUpdate(
-        UserDeviceKeyCompanion.insert(
-            userId: userId,
-            deviceId: deviceId,
-            content: content,
-            lastSentMessage: "",
-            verified: verified,
-            blocked: blocked,
-            lastActive: lastActive));
-  }
-
-  @override
-  Future storeUserDeviceKeysInfo(String userId, bool outdated) {
-    return runBenchmarked("Store user device keys info", () async {
-      return db.into(db.userDeviceKeyInfo).insertOnConflictUpdate(
-          UserDeviceKeyInfoCompanion.insert(
-              userId: userId, outdated: outdated));
-    });
-  }
-
-  @override
   Future<void> transaction(Future<void> Function() action) {
     return db.transaction(action);
   }
@@ -1656,6 +1485,36 @@ class MatrixSdkDriftDatabase implements DatabaseApi {
       await db.into(db.readReceiptStateData).insertOnConflictUpdate(
           ReadReceiptStateDataCompanion.insert(
               roomId: roomId, content: jsonEncode(receiptState.toJson())));
+    });
+  }
+
+  @override
+  Future<void> storeClient(
+      {required String homeserverUrl,
+      required String token,
+      DateTime? tokenExpiresAt,
+      String? refreshToken,
+      required String userId,
+      String? deviceId,
+      String? deviceName,
+      String? prevBatch,
+      String? olmAccount,
+      String? oidcClientId}) {
+    return runBenchmarked("Insert client", () async {
+      await db.into(db.clientData).insertOnConflictUpdate(
+          ClientDataCompanion.insert(
+              id: const Value(0),
+              name: "",
+              homeserverUrl: homeserverUrl,
+              token: token,
+              tokenExpiresAt: Value(tokenExpiresAt),
+              refreshToken: Value(refreshToken),
+              userId: userId,
+              deviceId: Value(deviceId),
+              deviceName: Value(deviceName),
+              prevBatch: Value(prevBatch),
+              oidcClientId: Value(oidcClientId),
+              olmAccount: Value(olmAccount)));
     });
   }
 }

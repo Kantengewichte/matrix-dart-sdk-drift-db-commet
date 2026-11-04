@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:matrix/matrix.dart';
+import 'package:matrix_dart_sdk_drift_db/matrix_dart_sdk_drift_db.dart';
 import 'package:matrix_dart_sdk_drift_db/schema/schema.dart';
 
 part 'database.g.dart';
@@ -24,6 +26,8 @@ part 'database.g.dart';
   SeenPublicKey,
   UserDeviceKey,
   UserDeviceKeyInfo,
+  DeviceKeysListTable,
+  LastSentOlmMessage,
   UserCrossSigningKey,
   PresenceData,
   CachedProfileData,
@@ -34,7 +38,7 @@ class MatrixSdkDriftDBImplementation extends _$MatrixSdkDriftDBImplementation {
   MatrixSdkDriftDBImplementation(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -70,6 +74,11 @@ class MatrixSdkDriftDBImplementation extends _$MatrixSdkDriftDBImplementation {
           await m.createTable(customCacheData);
           await m.createTable(readReceiptStateData);
         }
+
+        if (from < 6) {
+          await m.createTable(deviceKeysListTable);
+          await m.createTable(lastSentOlmMessage);
+        }
       },
       beforeOpen: (details) async {
         if (!details.hadUpgrade || details.versionBefore == null) {
@@ -81,6 +90,10 @@ class MatrixSdkDriftDBImplementation extends _$MatrixSdkDriftDBImplementation {
           await migrateNonPreloadRoomStatesStateKey();
           await migratePreloadRoomStatesStateKey();
           print("Finished migrating room state storage");
+        }
+
+        if (details.versionBefore! < 6) {
+          await migrateUserKeys();
         }
       },
     );
@@ -122,5 +135,74 @@ class MatrixSdkDriftDBImplementation extends _$MatrixSdkDriftDBImplementation {
                 content: jsonEncode(stateBody)));
       }
     }
+  }
+
+  Future<void> migrateUserKeys() async {
+    var client = Client("migrationclient",
+        database: MatrixSdkDriftDatabase(this, "migrationclient"));
+
+    var userDeviceKeys = await (select(userDeviceKey)).get();
+    var keyInfo = await (select(userDeviceKeyInfo)).get();
+    var userCrossSigningKeys = await (select(userCrossSigningKey)).get();
+
+    for (var entry in userDeviceKeys) {
+      if (entry.lastSentMessage.isNotEmpty) {
+        await into(lastSentOlmMessage).insertOnConflictUpdate(
+            LastSentOlmMessageCompanion.insert(
+                userId: entry.userId,
+                deviceId: entry.deviceId,
+                event: entry.lastSentMessage));
+      }
+    }
+
+    var userIds = userDeviceKeys.map((i) => i.userId).toSet();
+
+    for (var userId in userIds) {
+      print("Migrating Keys for user: $userId");
+
+      bool outdated = keyInfo.any((i) => i.userId == userId && i.outdated);
+
+      List<Map<String, dynamic>> childEntries = List.empty(growable: true);
+      for (var key in userDeviceKeys.where((i) => i.userId == userId)) {
+        var item = {
+          "content": key.content,
+          "device_id": key.deviceId,
+          "verified": key.verified,
+          "blocked": key.blocked,
+          "last_active": key.lastActive
+        };
+
+        childEntries.add(item);
+      }
+
+      List<Map<String, dynamic>> crossSigningEntries =
+          List.empty(growable: true);
+
+      for (var key in userCrossSigningKeys.where((i) => i.userId == userId)) {
+        var item = {
+          "content": key.content,
+          "public_key": key.publicKey,
+          "verified": key.verified,
+          "blocked": key.blocked,
+        };
+
+        crossSigningEntries.add(item);
+      }
+
+      await into(deviceKeysListTable).insertOnConflictUpdate(
+          DeviceKeysListTableCompanion.insert(
+              userId: userId,
+              keys: jsonEncode(DeviceKeysList.fromDbJson({
+                "client_id": client.id,
+                "user_id": userId,
+                "outdated": outdated,
+              }, childEntries, crossSigningEntries, client,
+                  skipSignatureCheck: true))));
+    }
+
+
+    await delete(userDeviceKey).go();
+    await delete(userDeviceKeyInfo).go();
+    await delete(userCrossSigningKey).go();
   }
 }

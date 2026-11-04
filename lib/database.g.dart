@@ -5163,6 +5163,434 @@ class UserDeviceKeyInfoCompanion
   }
 }
 
+class $DeviceKeysListTableTable extends DeviceKeysListTable
+    with TableInfo<$DeviceKeysListTableTable, DeviceKeysListTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceKeysListTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _keysMeta = const VerificationMeta('keys');
+  @override
+  late final GeneratedColumn<String> keys = GeneratedColumn<String>(
+      'keys', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [userId, keys];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_keys_list_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<DeviceKeysListTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('keys')) {
+      context.handle(
+          _keysMeta, keys.isAcceptableOrUnknown(data['keys']!, _keysMeta));
+    } else if (isInserting) {
+      context.missing(_keysMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  DeviceKeysListTableData map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceKeysListTableData(
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      keys: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}keys'])!,
+    );
+  }
+
+  @override
+  $DeviceKeysListTableTable createAlias(String alias) {
+    return $DeviceKeysListTableTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceKeysListTableData extends DataClass
+    implements Insertable<DeviceKeysListTableData> {
+  final String userId;
+  final String keys;
+  const DeviceKeysListTableData({required this.userId, required this.keys});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['keys'] = Variable<String>(keys);
+    return map;
+  }
+
+  DeviceKeysListTableCompanion toCompanion(bool nullToAbsent) {
+    return DeviceKeysListTableCompanion(
+      userId: Value(userId),
+      keys: Value(keys),
+    );
+  }
+
+  factory DeviceKeysListTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceKeysListTableData(
+      userId: serializer.fromJson<String>(json['userId']),
+      keys: serializer.fromJson<String>(json['keys']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'keys': serializer.toJson<String>(keys),
+    };
+  }
+
+  DeviceKeysListTableData copyWith({String? userId, String? keys}) =>
+      DeviceKeysListTableData(
+        userId: userId ?? this.userId,
+        keys: keys ?? this.keys,
+      );
+  DeviceKeysListTableData copyWithCompanion(DeviceKeysListTableCompanion data) {
+    return DeviceKeysListTableData(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      keys: data.keys.present ? data.keys.value : this.keys,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceKeysListTableData(')
+          ..write('userId: $userId, ')
+          ..write('keys: $keys')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, keys);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceKeysListTableData &&
+          other.userId == this.userId &&
+          other.keys == this.keys);
+}
+
+class DeviceKeysListTableCompanion
+    extends UpdateCompanion<DeviceKeysListTableData> {
+  final Value<String> userId;
+  final Value<String> keys;
+  final Value<int> rowid;
+  const DeviceKeysListTableCompanion({
+    this.userId = const Value.absent(),
+    this.keys = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceKeysListTableCompanion.insert({
+    required String userId,
+    required String keys,
+    this.rowid = const Value.absent(),
+  })  : userId = Value(userId),
+        keys = Value(keys);
+  static Insertable<DeviceKeysListTableData> custom({
+    Expression<String>? userId,
+    Expression<String>? keys,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (keys != null) 'keys': keys,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceKeysListTableCompanion copyWith(
+      {Value<String>? userId, Value<String>? keys, Value<int>? rowid}) {
+    return DeviceKeysListTableCompanion(
+      userId: userId ?? this.userId,
+      keys: keys ?? this.keys,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (keys.present) {
+      map['keys'] = Variable<String>(keys.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceKeysListTableCompanion(')
+          ..write('userId: $userId, ')
+          ..write('keys: $keys, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LastSentOlmMessageTable extends LastSentOlmMessage
+    with TableInfo<$LastSentOlmMessageTable, LastSentOlmMessageData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LastSentOlmMessageTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _deviceIdMeta =
+      const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+      'device_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _eventMeta = const VerificationMeta('event');
+  @override
+  late final GeneratedColumn<String> event = GeneratedColumn<String>(
+      'event', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [userId, deviceId, event];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'last_sent_olm_message';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<LastSentOlmMessageData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(_deviceIdMeta,
+          deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta));
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('event')) {
+      context.handle(
+          _eventMeta, event.isAcceptableOrUnknown(data['event']!, _eventMeta));
+    } else if (isInserting) {
+      context.missing(_eventMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, deviceId};
+  @override
+  LastSentOlmMessageData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LastSentOlmMessageData(
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      deviceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}device_id'])!,
+      event: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}event'])!,
+    );
+  }
+
+  @override
+  $LastSentOlmMessageTable createAlias(String alias) {
+    return $LastSentOlmMessageTable(attachedDatabase, alias);
+  }
+}
+
+class LastSentOlmMessageData extends DataClass
+    implements Insertable<LastSentOlmMessageData> {
+  final String userId;
+  final String deviceId;
+  final String event;
+  const LastSentOlmMessageData(
+      {required this.userId, required this.deviceId, required this.event});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['event'] = Variable<String>(event);
+    return map;
+  }
+
+  LastSentOlmMessageCompanion toCompanion(bool nullToAbsent) {
+    return LastSentOlmMessageCompanion(
+      userId: Value(userId),
+      deviceId: Value(deviceId),
+      event: Value(event),
+    );
+  }
+
+  factory LastSentOlmMessageData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LastSentOlmMessageData(
+      userId: serializer.fromJson<String>(json['userId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      event: serializer.fromJson<String>(json['event']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'event': serializer.toJson<String>(event),
+    };
+  }
+
+  LastSentOlmMessageData copyWith(
+          {String? userId, String? deviceId, String? event}) =>
+      LastSentOlmMessageData(
+        userId: userId ?? this.userId,
+        deviceId: deviceId ?? this.deviceId,
+        event: event ?? this.event,
+      );
+  LastSentOlmMessageData copyWithCompanion(LastSentOlmMessageCompanion data) {
+    return LastSentOlmMessageData(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      event: data.event.present ? data.event.value : this.event,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LastSentOlmMessageData(')
+          ..write('userId: $userId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('event: $event')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, deviceId, event);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LastSentOlmMessageData &&
+          other.userId == this.userId &&
+          other.deviceId == this.deviceId &&
+          other.event == this.event);
+}
+
+class LastSentOlmMessageCompanion
+    extends UpdateCompanion<LastSentOlmMessageData> {
+  final Value<String> userId;
+  final Value<String> deviceId;
+  final Value<String> event;
+  final Value<int> rowid;
+  const LastSentOlmMessageCompanion({
+    this.userId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.event = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LastSentOlmMessageCompanion.insert({
+    required String userId,
+    required String deviceId,
+    required String event,
+    this.rowid = const Value.absent(),
+  })  : userId = Value(userId),
+        deviceId = Value(deviceId),
+        event = Value(event);
+  static Insertable<LastSentOlmMessageData> custom({
+    Expression<String>? userId,
+    Expression<String>? deviceId,
+    Expression<String>? event,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (event != null) 'event': event,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LastSentOlmMessageCompanion copyWith(
+      {Value<String>? userId,
+      Value<String>? deviceId,
+      Value<String>? event,
+      Value<int>? rowid}) {
+    return LastSentOlmMessageCompanion(
+      userId: userId ?? this.userId,
+      deviceId: deviceId ?? this.deviceId,
+      event: event ?? this.event,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (event.present) {
+      map['event'] = Variable<String>(event.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LastSentOlmMessageCompanion(')
+          ..write('userId: $userId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('event: $event, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $UserCrossSigningKeyTable extends UserCrossSigningKey
     with TableInfo<$UserCrossSigningKeyTable, UserCrossSigningKeyData> {
   @override
@@ -6332,6 +6760,10 @@ abstract class _$MatrixSdkDriftDBImplementation extends GeneratedDatabase {
   late final $UserDeviceKeyTable userDeviceKey = $UserDeviceKeyTable(this);
   late final $UserDeviceKeyInfoTable userDeviceKeyInfo =
       $UserDeviceKeyInfoTable(this);
+  late final $DeviceKeysListTableTable deviceKeysListTable =
+      $DeviceKeysListTableTable(this);
+  late final $LastSentOlmMessageTable lastSentOlmMessage =
+      $LastSentOlmMessageTable(this);
   late final $UserCrossSigningKeyTable userCrossSigningKey =
       $UserCrossSigningKeyTable(this);
   late final $PresenceDataTable presenceData = $PresenceDataTable(this);
@@ -6364,6 +6796,8 @@ abstract class _$MatrixSdkDriftDBImplementation extends GeneratedDatabase {
         seenPublicKey,
         userDeviceKey,
         userDeviceKeyInfo,
+        deviceKeysListTable,
+        lastSentOlmMessage,
         userCrossSigningKey,
         presenceData,
         cachedProfileData,
@@ -9357,6 +9791,286 @@ typedef $$UserDeviceKeyInfoTableProcessedTableManager = ProcessedTableManager<
     ),
     UserDeviceKeyInfoData,
     PrefetchHooks Function()>;
+typedef $$DeviceKeysListTableTableCreateCompanionBuilder
+    = DeviceKeysListTableCompanion Function({
+  required String userId,
+  required String keys,
+  Value<int> rowid,
+});
+typedef $$DeviceKeysListTableTableUpdateCompanionBuilder
+    = DeviceKeysListTableCompanion Function({
+  Value<String> userId,
+  Value<String> keys,
+  Value<int> rowid,
+});
+
+class $$DeviceKeysListTableTableFilterComposer extends Composer<
+    _$MatrixSdkDriftDBImplementation, $DeviceKeysListTableTable> {
+  $$DeviceKeysListTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get keys => $composableBuilder(
+      column: $table.keys, builder: (column) => ColumnFilters(column));
+}
+
+class $$DeviceKeysListTableTableOrderingComposer extends Composer<
+    _$MatrixSdkDriftDBImplementation, $DeviceKeysListTableTable> {
+  $$DeviceKeysListTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get keys => $composableBuilder(
+      column: $table.keys, builder: (column) => ColumnOrderings(column));
+}
+
+class $$DeviceKeysListTableTableAnnotationComposer extends Composer<
+    _$MatrixSdkDriftDBImplementation, $DeviceKeysListTableTable> {
+  $$DeviceKeysListTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get keys =>
+      $composableBuilder(column: $table.keys, builder: (column) => column);
+}
+
+class $$DeviceKeysListTableTableTableManager extends RootTableManager<
+    _$MatrixSdkDriftDBImplementation,
+    $DeviceKeysListTableTable,
+    DeviceKeysListTableData,
+    $$DeviceKeysListTableTableFilterComposer,
+    $$DeviceKeysListTableTableOrderingComposer,
+    $$DeviceKeysListTableTableAnnotationComposer,
+    $$DeviceKeysListTableTableCreateCompanionBuilder,
+    $$DeviceKeysListTableTableUpdateCompanionBuilder,
+    (
+      DeviceKeysListTableData,
+      BaseReferences<_$MatrixSdkDriftDBImplementation,
+          $DeviceKeysListTableTable, DeviceKeysListTableData>
+    ),
+    DeviceKeysListTableData,
+    PrefetchHooks Function()> {
+  $$DeviceKeysListTableTableTableManager(
+      _$MatrixSdkDriftDBImplementation db, $DeviceKeysListTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceKeysListTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceKeysListTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceKeysListTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> userId = const Value.absent(),
+            Value<String> keys = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DeviceKeysListTableCompanion(
+            userId: userId,
+            keys: keys,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String userId,
+            required String keys,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DeviceKeysListTableCompanion.insert(
+            userId: userId,
+            keys: keys,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$DeviceKeysListTableTableProcessedTableManager = ProcessedTableManager<
+    _$MatrixSdkDriftDBImplementation,
+    $DeviceKeysListTableTable,
+    DeviceKeysListTableData,
+    $$DeviceKeysListTableTableFilterComposer,
+    $$DeviceKeysListTableTableOrderingComposer,
+    $$DeviceKeysListTableTableAnnotationComposer,
+    $$DeviceKeysListTableTableCreateCompanionBuilder,
+    $$DeviceKeysListTableTableUpdateCompanionBuilder,
+    (
+      DeviceKeysListTableData,
+      BaseReferences<_$MatrixSdkDriftDBImplementation,
+          $DeviceKeysListTableTable, DeviceKeysListTableData>
+    ),
+    DeviceKeysListTableData,
+    PrefetchHooks Function()>;
+typedef $$LastSentOlmMessageTableCreateCompanionBuilder
+    = LastSentOlmMessageCompanion Function({
+  required String userId,
+  required String deviceId,
+  required String event,
+  Value<int> rowid,
+});
+typedef $$LastSentOlmMessageTableUpdateCompanionBuilder
+    = LastSentOlmMessageCompanion Function({
+  Value<String> userId,
+  Value<String> deviceId,
+  Value<String> event,
+  Value<int> rowid,
+});
+
+class $$LastSentOlmMessageTableFilterComposer extends Composer<
+    _$MatrixSdkDriftDBImplementation, $LastSentOlmMessageTable> {
+  $$LastSentOlmMessageTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+      column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get event => $composableBuilder(
+      column: $table.event, builder: (column) => ColumnFilters(column));
+}
+
+class $$LastSentOlmMessageTableOrderingComposer extends Composer<
+    _$MatrixSdkDriftDBImplementation, $LastSentOlmMessageTable> {
+  $$LastSentOlmMessageTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+      column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get event => $composableBuilder(
+      column: $table.event, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LastSentOlmMessageTableAnnotationComposer extends Composer<
+    _$MatrixSdkDriftDBImplementation, $LastSentOlmMessageTable> {
+  $$LastSentOlmMessageTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get event =>
+      $composableBuilder(column: $table.event, builder: (column) => column);
+}
+
+class $$LastSentOlmMessageTableTableManager extends RootTableManager<
+    _$MatrixSdkDriftDBImplementation,
+    $LastSentOlmMessageTable,
+    LastSentOlmMessageData,
+    $$LastSentOlmMessageTableFilterComposer,
+    $$LastSentOlmMessageTableOrderingComposer,
+    $$LastSentOlmMessageTableAnnotationComposer,
+    $$LastSentOlmMessageTableCreateCompanionBuilder,
+    $$LastSentOlmMessageTableUpdateCompanionBuilder,
+    (
+      LastSentOlmMessageData,
+      BaseReferences<_$MatrixSdkDriftDBImplementation, $LastSentOlmMessageTable,
+          LastSentOlmMessageData>
+    ),
+    LastSentOlmMessageData,
+    PrefetchHooks Function()> {
+  $$LastSentOlmMessageTableTableManager(
+      _$MatrixSdkDriftDBImplementation db, $LastSentOlmMessageTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LastSentOlmMessageTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LastSentOlmMessageTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LastSentOlmMessageTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> userId = const Value.absent(),
+            Value<String> deviceId = const Value.absent(),
+            Value<String> event = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LastSentOlmMessageCompanion(
+            userId: userId,
+            deviceId: deviceId,
+            event: event,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String userId,
+            required String deviceId,
+            required String event,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LastSentOlmMessageCompanion.insert(
+            userId: userId,
+            deviceId: deviceId,
+            event: event,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LastSentOlmMessageTableProcessedTableManager = ProcessedTableManager<
+    _$MatrixSdkDriftDBImplementation,
+    $LastSentOlmMessageTable,
+    LastSentOlmMessageData,
+    $$LastSentOlmMessageTableFilterComposer,
+    $$LastSentOlmMessageTableOrderingComposer,
+    $$LastSentOlmMessageTableAnnotationComposer,
+    $$LastSentOlmMessageTableCreateCompanionBuilder,
+    $$LastSentOlmMessageTableUpdateCompanionBuilder,
+    (
+      LastSentOlmMessageData,
+      BaseReferences<_$MatrixSdkDriftDBImplementation, $LastSentOlmMessageTable,
+          LastSentOlmMessageData>
+    ),
+    LastSentOlmMessageData,
+    PrefetchHooks Function()>;
 typedef $$UserCrossSigningKeyTableCreateCompanionBuilder
     = UserCrossSigningKeyCompanion Function({
   required String userId,
@@ -10119,6 +10833,10 @@ class $MatrixSdkDriftDBImplementationManager {
       $$UserDeviceKeyTableTableManager(_db, _db.userDeviceKey);
   $$UserDeviceKeyInfoTableTableManager get userDeviceKeyInfo =>
       $$UserDeviceKeyInfoTableTableManager(_db, _db.userDeviceKeyInfo);
+  $$DeviceKeysListTableTableTableManager get deviceKeysListTable =>
+      $$DeviceKeysListTableTableTableManager(_db, _db.deviceKeysListTable);
+  $$LastSentOlmMessageTableTableManager get lastSentOlmMessage =>
+      $$LastSentOlmMessageTableTableManager(_db, _db.lastSentOlmMessage);
   $$UserCrossSigningKeyTableTableManager get userCrossSigningKey =>
       $$UserCrossSigningKeyTableTableManager(_db, _db.userCrossSigningKey);
   $$PresenceDataTableTableManager get presenceData =>
