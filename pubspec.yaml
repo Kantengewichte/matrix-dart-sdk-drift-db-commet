@@ -1,6 +1,6 @@
 name: matrix_dart_sdk_drift_db
 description: "A new Flutter package project."
-version: 0.0.1
+version: 0.0.2
 homepage:
 publish_to: none
 
@@ -15,8 +15,8 @@ dependencies:
 
   matrix:
     git: 
-      url: https://github.com/commetchat/matrix-dart-sdk.git
-      ref: upstream-15.0.0
+      url: https://github.com/Kantengewichte/matrix-dart-sdk-commeet.git
+      ref: commet
 
   path: ^1.9.0
   path_provider: ^2.1.3
