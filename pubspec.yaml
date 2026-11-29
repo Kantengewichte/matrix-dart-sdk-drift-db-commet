@@ -15,7 +15,7 @@ dependencies:
 
   matrix:
     git: 
-      url: https://github.com/Kantengewichte/matrix-dart-sdk-commeet.git
+      url: https://github.com/Kantengewichte/matrix-dart-sdk-commet.git
       ref: commet
 
   path: ^1.9.0
